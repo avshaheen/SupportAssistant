@@ -1,5 +1,7 @@
 # Support Assistant
 
+[![build](https://github.com/avshaheen/SupportAssistant/actions/workflows/ci.yml/badge.svg)](https://github.com/avshaheen/SupportAssistant/actions/workflows/ci.yml)
+
 An AI customer-support chat for **Brightcart**, a made-up online store. It is the same stack and the same layout as Chat with PDF, but the bot answers from **help-center articles** instead of PDFs. When it can't help, it **hands the chat to a human agent**.
 
 - **Customer chat** (`/support`): the customer talks to the AI assistant. Each answer cites the articles it used, like `[1]`.
