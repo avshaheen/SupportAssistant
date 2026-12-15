@@ -1,0 +1,104 @@
+.page {
+  height: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: stretch;
+  padding: 1.25rem;
+}
+
+/* ---- Start form ---- */
+.start {
+  align-self: center;
+  width: min(420px, 100%);
+  padding: 1.75rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+.start h2 {
+  margin: 0;
+}
+.start label {
+  font-weight: 600;
+  font-size: 0.9rem;
+  margin-top: 0.5rem;
+}
+.start input,
+.composer textarea {
+  font: inherit;
+  padding: 0.6rem 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--text);
+}
+
+/* ---- Chat ---- */
+.chat {
+  width: min(760px, 100%);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  padding: 0;
+}
+.chat-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.9rem 1.25rem;
+  border-bottom: 1px solid var(--border);
+}
+.chat-header h2 {
+  display: inline;
+  margin: 0 0.6rem 0 0;
+  font-size: 1.05rem;
+}
+.actions {
+  display: flex;
+  gap: 0.5rem;
+}
+.banner {
+  margin: 0;
+  padding: 0.6rem 1.25rem;
+  font-size: 0.88rem;
+  background: var(--surface-muted);
+  border-bottom: 1px solid var(--border);
+}
+.banner-wait {
+  background: var(--warning-soft);
+  color: var(--warning);
+}
+.link {
+  border: none;
+  background: none;
+  padding: 0;
+  color: var(--primary);
+  font: inherit;
+  cursor: pointer;
+  text-decoration: underline;
+}
+.messages {
+  flex: 1;
+  min-height: 0;
+  background: var(--bg);
+}
+.suggestions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  padding: 0.6rem 1.25rem 0;
+  background: var(--bg);
+}
+.composer {
+  display: flex;
+  gap: 0.6rem;
+  align-items: flex-end;
+  padding: 0.9rem 1.25rem;
+  border-top: 1px solid var(--border);
+  background: var(--bg);
+}
+.composer textarea {
+  flex: 1;
+  resize: none;
+}

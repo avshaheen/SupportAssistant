@@ -1,0 +1,57 @@
+# Try the API without the frontend: in Visual Studio click "Send request" above each request.
+# Run the API first (F5). Replace {{conversationId}} with an id returned by "Start a chat".
+
+@api = http://localhost:5090
+@conversationId = 00000000-0000-0000-0000-000000000000
+
+### Is everything running?
+GET {{api}}/api/health
+
+### Add the example help-center articles (needs Ollama for the embeddings)
+POST {{api}}/api/articles/samples
+
+### List articles
+GET {{api}}/api/articles
+
+### Add one article
+POST {{api}}/api/articles
+Content-Type: application/json
+
+{
+  "title": "Gift wrapping",
+  "category": "Orders",
+  "content": "Gift wrapping costs 10 AED per item. Choose it at checkout. We add a card with your message and never put the price inside the box."
+}
+
+### Start a chat (copy the "id" from the answer into @conversationId above)
+POST {{api}}/api/conversations
+Content-Type: application/json
+
+{ "customerName": "Sara" }
+
+### Ask the bot (answered from the articles)
+POST {{api}}/api/conversations/{{conversationId}}/messages
+Content-Type: application/json
+
+{ "content": "How long does standard delivery take?" }
+
+### Ask something the articles don't cover -> handed off to an agent (status NeedsAgent)
+POST {{api}}/api/conversations/{{conversationId}}/messages
+Content-Type: application/json
+
+{ "content": "Can you change the address on order 1234 to Sharjah?" }
+
+### Read the chat
+GET {{api}}/api/conversations/{{conversationId}}
+
+### Agent: open tickets
+GET {{api}}/api/tickets?status=NeedsAgent
+
+### Agent: reply
+POST {{api}}/api/tickets/{{conversationId}}/replies
+Content-Type: application/json
+
+{ "content": "Hi Sara, done! Your order will go to Sharjah." }
+
+### Agent: close the ticket
+POST {{api}}/api/tickets/{{conversationId}}/resolve

@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="SupportAssistant.Domain/SupportAssistant.Domain.csproj" />
+  <Project Path="SupportAssistant.DataAccess/SupportAssistant.DataAccess.csproj" />
+  <Project Path="SupportAssistant.Application/SupportAssistant.Application.csproj" />
+</Solution>

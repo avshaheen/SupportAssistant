@@ -1,0 +1,72 @@
+<div class="layout">
+  <aside class="inbox">
+    <div class="filters" role="tablist">
+      @for (f of filters; track f.label) {
+        <button type="button" role="tab" [class.active]="f === filter()" [attr.aria-selected]="f === filter()" (click)="setFilter(f)">
+          {{ f.label }}
+        </button>
+      }
+    </div>
+
+    <nav class="tickets" aria-label="Tickets">
+      @for (ticket of tickets(); track ticket.id) {
+        <button type="button" class="ticket" [class.active]="ticket.id === selected()?.id" (click)="open(ticket)">
+          <span class="ticket-top">
+            <strong>{{ ticket.customerName }}</strong>
+            <span class="muted">{{ formatRelative(ticket.updatedAt) }}</span>
+          </span>
+          @if (ticket.handoffReason) {
+            <span class="reason">{{ ticket.handoffReason }}</span>
+          }
+          <span class="preview muted">{{ ticket.lastMessage }}</span>
+        </button>
+      } @empty {
+        <p class="muted empty">Nothing here. When the bot can't help a customer, the chat shows up in "Open".</p>
+      }
+    </nav>
+  </aside>
+
+  <section class="detail">
+    @if (selected(); as ticket) {
+      <header class="detail-header">
+        <div>
+          <h2>{{ ticket.customerName }}</h2>
+          <span class="badge" [class.badge-processing]="ticket.status === 'NeedsAgent'" [class.badge-ready]="ticket.status === 'Resolved'">
+            {{ statusLabel(ticket.status) }}
+          </span>
+        </div>
+        @if (ticket.status !== 'Resolved') {
+          <button type="button" class="btn btn-sm" (click)="resolve()">Mark as resolved</button>
+        }
+      </header>
+
+      @if (ticket.handoffReason) {
+        <p class="banner"><strong>Why it was handed off:</strong> {{ ticket.handoffReason }}</p>
+      }
+
+      <app-message-list class="messages" [messages]="ticket.messages" [viewer]="'Agent'" />
+
+      <form class="composer" (submit)="$event.preventDefault(); sendReply()">
+        <textarea
+          rows="2"
+          [value]="reply()"
+          (input)="reply.set($any($event.target).value)"
+          (keydown)="onKeydown($event)"
+          [disabled]="ticket.status === 'Resolved'"
+          [placeholder]="ticket.status === 'Resolved' ? 'This ticket is resolved.' : 'Reply to ' + ticket.customerName + '…'"
+          aria-label="Your reply"
+          maxlength="4000"
+        ></textarea>
+        <button type="submit" class="btn btn-primary" [disabled]="!canReply()">
+          @if (replying()) {
+            <span class="spinner"></span>
+          } @else {
+            Reply
+          }
+        </button>
+      </form>
+    } @else {
+      <div class="placeholder muted">Pick a conversation on the left.</div>
+    }
+  </section>
+</div>

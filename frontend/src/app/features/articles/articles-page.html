@@ -1,0 +1,72 @@
+<div class="page">
+  <header class="page-header">
+    <div>
+      <h2>Help-center articles</h2>
+      <p class="muted">The AI assistant answers customers using only these articles. Saving an article makes its embeddings.</p>
+    </div>
+    <div class="actions">
+      <button type="button" class="btn" (click)="addSamples()" [disabled]="addingSamples()">
+        @if (addingSamples()) {
+          <span class="spinner"></span> Adding…
+        } @else {
+          Add sample articles
+        }
+      </button>
+      <button type="button" class="btn btn-primary" (click)="add()">+ New article</button>
+    </div>
+  </header>
+
+  <div class="body" [class.with-form]="editingId() !== null">
+    <div class="list">
+      @if (loading()) {
+        <p class="muted"><span class="spinner"></span> Loading…</p>
+      } @else {
+        @for (article of articles(); track article.id) {
+          <article class="article card" [class.active]="article.id === editingId()">
+            <div class="article-top">
+              <span class="badge">{{ article.category }}</span>
+              <span class="muted small">{{ article.chunkCount }} chunk{{ article.chunkCount === 1 ? '' : 's' }} · updated {{ formatRelative(article.updatedAt) }}</span>
+            </div>
+            <h3>{{ article.title }}</h3>
+            <p class="content muted">{{ article.content }}</p>
+            <div class="article-actions">
+              <button type="button" class="btn btn-sm" (click)="edit(article)">Edit</button>
+              <button type="button" class="btn btn-sm btn-danger" (click)="remove(article)">Delete</button>
+            </div>
+          </article>
+        } @empty {
+          <div class="empty card">
+            <p>No articles yet, so the bot can't answer anything.</p>
+            <p class="muted">Click <strong>Add sample articles</strong> to add 8 example articles for a made-up store.</p>
+          </div>
+        }
+      }
+    </div>
+
+    @if (editingId() !== null) {
+      <form class="editor card" (submit)="$event.preventDefault(); save()">
+        <h3>{{ editingId() === 'new' ? 'New article' : 'Edit article' }}</h3>
+
+        <label for="title">Title</label>
+        <input id="title" type="text" maxlength="200" [value]="form().title" (input)="setField('title', $event)" />
+
+        <label for="category">Category</label>
+        <input id="category" type="text" maxlength="60" placeholder="Shipping, Returns, Account…" [value]="form().category" (input)="setField('category', $event)" />
+
+        <label for="content">Content</label>
+        <textarea id="content" rows="12" [value]="form().content" (input)="setField('content', $event)"></textarea>
+
+        <div class="editor-actions">
+          <button type="button" class="btn" (click)="cancel()">Cancel</button>
+          <button type="submit" class="btn btn-primary" [disabled]="!canSave()">
+            @if (saving()) {
+              <span class="spinner"></span> Saving…
+            } @else {
+              Save
+            }
+          </button>
+        </div>
+      </form>
+    }
+  </div>
+</div>

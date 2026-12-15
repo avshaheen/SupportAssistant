@@ -1,0 +1,80 @@
+<div class="page">
+  @if (conversation(); as chat) {
+    <section class="chat card">
+      <header class="chat-header">
+        <div>
+          <h2>Brightcart help</h2>
+          @switch (status()) {
+            @case ('WithBot') {
+              <span class="badge badge-ready">AI assistant</span>
+            }
+            @case ('NeedsAgent') {
+              <span class="badge badge-processing">Waiting for our team</span>
+            }
+            @case ('Resolved') {
+              <span class="badge">Closed</span>
+            }
+          }
+        </div>
+        <div class="actions">
+          @if (status() === 'WithBot') {
+            <button type="button" class="btn btn-sm" (click)="talkToPerson()">Talk to a person</button>
+          }
+          <button type="button" class="btn btn-sm" (click)="newChat()">New chat</button>
+        </div>
+      </header>
+
+      @if (status() === 'NeedsAgent') {
+        <p class="banner banner-wait">Our support team has your chat. Their replies will appear here, so keep this page open.</p>
+      } @else if (status() === 'Resolved') {
+        <p class="banner">This chat was closed by our team. Need more help? <button type="button" class="link" (click)="newChat()">Start a new chat</button></p>
+      }
+
+      <app-message-list class="messages" [messages]="chat.messages" [viewer]="'Customer'" [thinking]="sending() && status() === 'WithBot'" />
+
+      @if (showSuggestions()) {
+        <div class="suggestions">
+          @for (suggestion of suggestions; track suggestion) {
+            <button type="button" class="btn btn-sm" (click)="useSuggestion(suggestion)">{{ suggestion }}</button>
+          }
+        </div>
+      }
+
+      <form class="composer" (submit)="$event.preventDefault(); send()">
+        <textarea
+          rows="2"
+          [value]="draft()"
+          (input)="draft.set($any($event.target).value)"
+          (keydown)="onKeydown($event)"
+          [disabled]="status() === 'Resolved'"
+          placeholder="Type your message…"
+          aria-label="Your message"
+          maxlength="4000"
+        ></textarea>
+        <button type="submit" class="btn btn-primary" [disabled]="!canSend()">
+          @if (sending()) {
+            <span class="spinner"></span>
+          } @else {
+            Send
+          }
+        </button>
+      </form>
+    </section>
+  } @else {
+    <form class="start card" (submit)="$event.preventDefault(); start()">
+      <h2>Hi, how can we help?</h2>
+      <p class="muted">Chat with our AI assistant. If it can't help, a member of our team will take over.</p>
+      <label for="name">Your name</label>
+      <input
+        id="name"
+        type="text"
+        maxlength="100"
+        autocomplete="given-name"
+        [value]="customerName()"
+        (input)="customerName.set($any($event.target).value)"
+        placeholder="e.g. Sara"
+      />
+      <button type="submit" class="btn btn-primary" [disabled]="!customerName().trim() || starting()">Start chat</button>
+    </form>
+  }
+</div>
